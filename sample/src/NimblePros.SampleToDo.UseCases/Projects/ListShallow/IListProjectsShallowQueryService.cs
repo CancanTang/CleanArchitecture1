@@ -6,5 +6,5 @@
 /// </summary>
 public interface IListProjectsShallowQueryService
 {
-  Task<IEnumerable<ProjectDto>> ListAsync();
+  Task<IEnumerable<ProjectDTO>> ListAsync();
 }

@@ -1,7 +1,16 @@
-﻿namespace NimblePros.SampleToDo.Core.ProjectAggregate.Events;
+﻿using Ardalis.SharedKernel;
 
-public sealed class NewItemAddedEvent(Project project, ToDoItem newItem) : DomainEventBase
+namespace NimblePros.SampleToDo.Core.ProjectAggregate.Events;
+
+public class NewItemAddedEvent : DomainEventBase
 {
-  public Project Project { get; private set; } = project;
-  public ToDoItem NewItem { get; private set; } = newItem;
+  public ToDoItem NewItem { get; set; }
+  public Project Project { get; set; }
+
+  public NewItemAddedEvent(Project project,
+      ToDoItem newItem)
+  {
+    Project = project;
+    NewItem = newItem;
+  }
 }

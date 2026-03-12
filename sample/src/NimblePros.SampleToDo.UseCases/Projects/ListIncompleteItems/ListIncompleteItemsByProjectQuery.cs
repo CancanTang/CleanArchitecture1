@@ -1,12 +1,6 @@
-﻿namespace NimblePros.SampleToDo.UseCases.Projects.ListIncompleteItems;
+﻿using Ardalis.Result;
+using Ardalis.SharedKernel;
 
-public record ListIncompleteItemsByProjectQuery(int ProjectId) : 
-  IQuery<Result<IEnumerable<ToDoItemDto>>>, ICacheable
-{
-  public string? CacheProfile => null;
+namespace NimblePros.SampleToDo.UseCases.Projects.ListIncompleteItems;
 
-  public string GetCacheKey()
-  {
-    return $"{nameof(ListIncompleteItemsByProjectQuery)}-{ProjectId}";
-  }
-}
+public record ListIncompleteItemsByProjectQuery(int ProjectId) : IQuery<Result<IEnumerable<ToDoItemDTO>>>;

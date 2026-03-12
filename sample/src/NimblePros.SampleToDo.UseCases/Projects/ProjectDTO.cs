@@ -1,3 +1,3 @@
 ﻿namespace NimblePros.SampleToDo.UseCases.Projects;
 
-public record ProjectDto(int Id, string Name, string Status);
+public record ProjectDTO(int Id, string Name, string Status);

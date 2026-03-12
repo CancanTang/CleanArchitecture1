@@ -1,4 +1,6 @@
 ﻿using Clean.Architecture.Core.ContributorAggregate;
+using Microsoft.EntityFrameworkCore;
+using Xunit;
 
 namespace Clean.Architecture.IntegrationTests.Data;
 
@@ -9,7 +11,7 @@ public class EfRepositoryUpdate : BaseEfRepoTestFixture
   {
     // add a Contributor
     var repository = GetRepository();
-    var initialName = ContributorName.From(Guid.NewGuid().ToString());
+    var initialName = Guid.NewGuid().ToString();
     var Contributor = new Contributor(initialName);
 
     await repository.AddAsync(Contributor);
@@ -20,10 +22,13 @@ public class EfRepositoryUpdate : BaseEfRepoTestFixture
     // fetch the item and update its title
     var newContributor = (await repository.ListAsync())
         .FirstOrDefault(Contributor => Contributor.Name == initialName);
-    newContributor.ShouldNotBeNull();
-
-    Contributor.ShouldNotBeSameAs(newContributor);
-    var newName = ContributorName.From(Guid.NewGuid().ToString());
+    if (newContributor == null)
+    {
+      Assert.NotNull(newContributor);
+      return;
+    }
+    Assert.NotSame(Contributor, newContributor);
+    var newName = Guid.NewGuid().ToString();
     newContributor.UpdateName(newName);
 
     // Update the item
@@ -33,9 +38,9 @@ public class EfRepositoryUpdate : BaseEfRepoTestFixture
     var updatedItem = (await repository.ListAsync())
         .FirstOrDefault(Contributor => Contributor.Name == newName);
 
-    updatedItem.ShouldNotBeNull();
-    Contributor.Name.ShouldNotBe(updatedItem.Name);
-    Contributor.Status.ShouldBe(updatedItem.Status);
-    newContributor.Id.ShouldBe(updatedItem.Id);
+    Assert.NotNull(updatedItem);
+    Assert.NotEqual(Contributor.Name, updatedItem?.Name);
+    Assert.Equal(Contributor.Status, updatedItem?.Status);
+    Assert.Equal(newContributor.Id, updatedItem?.Id);
   }
 }

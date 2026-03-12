@@ -1,4 +1,6 @@
 ﻿using NimblePros.SampleToDo.Core.ProjectAggregate;
+using Microsoft.EntityFrameworkCore;
+using Xunit;
 
 namespace NimblePros.SampleToDo.IntegrationTests.Data;
 
@@ -10,7 +12,7 @@ public class EfRepositoryUpdate : BaseEfRepoTestFixture
     // add a project
     var repository = GetRepository();
     var initialName = Guid.NewGuid().ToString();
-    var project = new Project(ProjectName.From(initialName));
+    var project = new Project(initialName, PriorityStatus.Backlog);
 
     await repository.AddAsync(project);
 
@@ -27,7 +29,7 @@ public class EfRepositoryUpdate : BaseEfRepoTestFixture
     }
     Assert.NotSame(project, newProject);
     var newName = Guid.NewGuid().ToString();
-    newProject.UpdateName(ProjectName.From(newName));
+    newProject.UpdateName(newName);
 
     // Update the item
     await repository.UpdateAsync(newProject);
@@ -38,6 +40,7 @@ public class EfRepositoryUpdate : BaseEfRepoTestFixture
 
     Assert.NotNull(updatedItem);
     Assert.NotEqual(project.Name, updatedItem?.Name);
+    Assert.Equal(project.Priority, updatedItem?.Priority);
     Assert.Equal(newProject.Id, updatedItem?.Id);
   }
 }

@@ -1,5 +1,4 @@
-﻿using NimblePros.SampleToDo.Core.ContributorAggregate;
-using NimblePros.SampleToDo.Core.ProjectAggregate;
+﻿using Ardalis.Result;
 
 namespace NimblePros.SampleToDo.UseCases.Projects.AddToDoItem;
 
@@ -10,7 +9,4 @@ namespace NimblePros.SampleToDo.UseCases.Projects.AddToDoItem;
 /// <param name="ContributorId"></param>
 /// <param name="Title"></param>
 /// <param name="Description"></param>
-public record AddToDoItemCommand(ProjectId ProjectId,
-                                 ContributorId? ContributorId,
-                                 ToDoItemTitle Title,
-                                 ToDoItemDescription Description) : ICommand<Result<ToDoItemId>>;
+public record AddToDoItemCommand(int ProjectId, int? ContributorId, string Title, string Description) : Ardalis.SharedKernel.ICommand<Result<int>>;

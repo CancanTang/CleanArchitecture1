@@ -1,6 +1,9 @@
-﻿namespace NimblePros.SampleToDo.UseCases.Projects.ListIncompleteItems;
+﻿using Ardalis.Result;
+using Ardalis.SharedKernel;
 
-public class ListIncompleteItemsByProjectHandler : IQueryHandler<ListIncompleteItemsByProjectQuery, Result<IEnumerable<ToDoItemDto>>>
+namespace NimblePros.SampleToDo.UseCases.Projects.ListIncompleteItems;
+
+public class ListIncompleteItemsByProjectHandler : IQueryHandler<ListIncompleteItemsByProjectQuery, Result<IEnumerable<ToDoItemDTO>>>
 {
   private readonly IListIncompleteItemsQueryService _query;
 
@@ -9,7 +12,7 @@ public class ListIncompleteItemsByProjectHandler : IQueryHandler<ListIncompleteI
     _query = query;
   }
 
-  public async ValueTask<Result<IEnumerable<ToDoItemDto>>> Handle(ListIncompleteItemsByProjectQuery request,
+  public async Task<Result<IEnumerable<ToDoItemDTO>>> Handle(ListIncompleteItemsByProjectQuery request,
     CancellationToken cancellationToken)
   {
     var result = await _query.ListAsync(request.ProjectId);

@@ -1,14 +1,6 @@
-﻿using NimblePros.SampleToDo.Core.ProjectAggregate;
+﻿using Ardalis.Result;
+using Ardalis.SharedKernel;
 
 namespace NimblePros.SampleToDo.UseCases.Projects.GetWithAllItems;
 
-public record GetProjectWithAllItemsQuery(ProjectId ProjectId) : 
-  IQuery<Result<ProjectWithAllItemsDto>>, ICacheable
-{
-  public string? CacheProfile => "Short";
-
-  public string GetCacheKey()
-  {
-    return $"{nameof(GetProjectWithAllItemsQuery)}-{ProjectId}";
-  }
-}
+public record GetProjectWithAllItemsQuery(int ProjectId) : IQuery<Result<ProjectWithAllItemsDTO>>;

@@ -1,6 +1,13 @@
-﻿namespace NimblePros.SampleToDo.Core.ProjectAggregate.Events;
+﻿using Ardalis.SharedKernel;
 
-public sealed class ToDoItemCompletedEvent(ToDoItem completedItem) : DomainEventBase
+namespace NimblePros.SampleToDo.Core.ProjectAggregate.Events;
+
+public class ToDoItemCompletedEvent : DomainEventBase
 {
-  public ToDoItem CompletedItem { get; private set; } = completedItem;
+  public ToDoItem CompletedItem { get; set; }
+
+  public ToDoItemCompletedEvent(ToDoItem completedItem)
+  {
+    CompletedItem = completedItem;
+  }
 }

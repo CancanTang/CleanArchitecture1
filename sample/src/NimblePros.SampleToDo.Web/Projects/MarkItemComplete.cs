@@ -1,4 +1,5 @@
-﻿using NimblePros.SampleToDo.Core.ProjectAggregate;
+﻿using FastEndpoints;
+using MediatR;
 using NimblePros.SampleToDo.UseCases.Projects.MarkToDoItemComplete;
 
 namespace NimblePros.SampleToDo.Web.ProjectEndpoints;
@@ -6,9 +7,14 @@ namespace NimblePros.SampleToDo.Web.ProjectEndpoints;
 /// <summary>
 /// Mark an item as complete
 /// </summary>
-public class MarkItemComplete(IMediator mediator) : Endpoint<MarkItemCompleteRequest>
+public class MarkItemComplete : Endpoint<MarkItemCompleteRequest>
 {
-  private readonly IMediator _mediator = mediator;
+  private readonly IMediator _mediator;
+
+  public MarkItemComplete(IMediator mediator)
+  {
+    _mediator = mediator;
+  }
 
   public override void Configure()
   {
@@ -28,18 +34,18 @@ public class MarkItemComplete(IMediator mediator) : Endpoint<MarkItemCompleteReq
     MarkItemCompleteRequest request,
     CancellationToken cancellationToken)
   {
-    var command = new MarkToDoItemCompleteCommand(ProjectId.From(request.ProjectId), request.ToDoItemId);
+    var command = new MarkToDoItemCompleteCommand(request.ProjectId, request.ToDoItemId);
     var result = await _mediator.Send(command);
 
     if (result.Status == Ardalis.Result.ResultStatus.NotFound)
     {
-      await Send.NotFoundAsync(cancellationToken);
+      await SendNotFoundAsync(cancellationToken);
       return;
     }
 
     if (result.IsSuccess)
     {
-      await Send.NoContentAsync(cancellationToken);
+      await SendNoContentAsync(cancellationToken);
     };
     // TODO: Handle other issues as needed
   }

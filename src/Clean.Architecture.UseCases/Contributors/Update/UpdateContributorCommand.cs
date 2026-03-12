@@ -1,5 +1,6 @@
-﻿using Clean.Architecture.Core.ContributorAggregate;
+﻿using Ardalis.Result;
+using Ardalis.SharedKernel;
 
 namespace Clean.Architecture.UseCases.Contributors.Update;
 
-public record UpdateContributorCommand(ContributorId ContributorId, ContributorName NewName) : ICommand<Result<ContributorDto>>;
+public record UpdateContributorCommand(int ContributorId, string NewName) : ICommand<Result<ContributorDTO>>;

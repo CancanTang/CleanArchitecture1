@@ -1,4 +1,5 @@
 ﻿using Clean.Architecture.Core.ContributorAggregate;
+using Xunit;
 
 namespace Clean.Architecture.IntegrationTests.Data;
 
@@ -9,7 +10,7 @@ public class EfRepositoryDelete : BaseEfRepoTestFixture
   {
     // add a Contributor
     var repository = GetRepository();
-    var initialName = ContributorName.From(Guid.NewGuid().ToString());
+    var initialName = Guid.NewGuid().ToString();
     var Contributor = new Contributor(initialName);
     await repository.AddAsync(Contributor);
 
@@ -17,6 +18,7 @@ public class EfRepositoryDelete : BaseEfRepoTestFixture
     await repository.DeleteAsync(Contributor);
 
     // verify it's no longer there
-    (await repository.ListAsync()).ShouldNotContain(Contributor => Contributor.Name == initialName);
+    Assert.DoesNotContain(await repository.ListAsync(),
+        Contributor => Contributor.Name == initialName);
   }
 }

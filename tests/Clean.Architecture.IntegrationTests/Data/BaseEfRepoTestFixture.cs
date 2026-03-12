@@ -1,5 +1,9 @@
-﻿using Clean.Architecture.Core.ContributorAggregate;
+﻿using Ardalis.SharedKernel;
+using Clean.Architecture.Core.ContributorAggregate;
 using Clean.Architecture.Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using NSubstitute;
 
 namespace Clean.Architecture.IntegrationTests.Data;
 
@@ -10,28 +14,24 @@ public abstract class BaseEfRepoTestFixture
   protected BaseEfRepoTestFixture()
   {
     var options = CreateNewContextOptions();
-    _dbContext = new AppDbContext(options);
+    var _fakeEventDispatcher = Substitute.For<IDomainEventDispatcher>();
+
+    _dbContext = new AppDbContext(options, _fakeEventDispatcher);
   }
 
   protected static DbContextOptions<AppDbContext> CreateNewContextOptions()
   {
-    var fakeEventDispatcher = Substitute.For<IDomainEventDispatcher>();
     // Create a fresh service provider, and therefore a fresh
     // InMemory database instance.
     var serviceProvider = new ServiceCollection()
         .AddEntityFrameworkInMemoryDatabase()
-        .AddScoped<IDomainEventDispatcher>(_ => fakeEventDispatcher)
-        .AddScoped<EventDispatchInterceptor>()
         .BuildServiceProvider();
 
     // Create a new options instance telling the context to use an
     // InMemory database and the new service provider.
-    var interceptor = serviceProvider.GetRequiredService<EventDispatchInterceptor>();
-
     var builder = new DbContextOptionsBuilder<AppDbContext>();
     builder.UseInMemoryDatabase("cleanarchitecture")
-           .UseInternalServiceProvider(serviceProvider)
-           .AddInterceptors(interceptor);
+           .UseInternalServiceProvider(serviceProvider);
 
     return builder.Options;
   }

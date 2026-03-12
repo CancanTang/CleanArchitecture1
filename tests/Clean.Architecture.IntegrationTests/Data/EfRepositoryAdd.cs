@@ -1,4 +1,5 @@
 ﻿using Clean.Architecture.Core.ContributorAggregate;
+using Xunit;
 
 namespace Clean.Architecture.IntegrationTests.Data;
 
@@ -7,7 +8,7 @@ public class EfRepositoryAdd : BaseEfRepoTestFixture
   [Fact]
   public async Task AddsContributorAndSetsId()
   {
-    var testContributorName = ContributorName.From("testContributor");
+    var testContributorName = "testContributor";
     var testContributorStatus = ContributorStatus.NotSet;
     var repository = GetRepository();
     var Contributor = new Contributor(testContributorName);
@@ -17,9 +18,8 @@ public class EfRepositoryAdd : BaseEfRepoTestFixture
     var newContributor = (await repository.ListAsync())
                     .FirstOrDefault();
 
-    newContributor.ShouldNotBeNull();
-    testContributorName.ShouldBe(newContributor.Name);
-    testContributorStatus.ShouldBe(newContributor.Status);
-    newContributor.Id.Value.ShouldBeGreaterThan(0);
+    Assert.Equal(testContributorName, newContributor?.Name);
+    Assert.Equal(testContributorStatus, newContributor?.Status);
+    Assert.True(newContributor?.Id > 0);
   }
 }

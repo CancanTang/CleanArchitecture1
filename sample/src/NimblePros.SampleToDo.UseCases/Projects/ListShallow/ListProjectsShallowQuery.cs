@@ -1,12 +1,6 @@
-﻿namespace NimblePros.SampleToDo.UseCases.Projects.ListShallow;
+﻿using Ardalis.Result;
+using Ardalis.SharedKernel;
 
-public record ListProjectsShallowQuery(int? Skip, int? Take) :
-  IQuery<Result<IEnumerable<ProjectDto>>>, ICacheable
-{
-  public string? CacheProfile => null;
+namespace NimblePros.SampleToDo.UseCases.Projects.ListShallow;
 
-  public string GetCacheKey()
-  {
-    return $"{nameof(ListProjectsShallowQuery)}-{Skip}-{Take}";
-  }
-}
+public record ListProjectsShallowQuery(int? Skip, int? Take) : IQuery<Result<IEnumerable<ProjectDTO>>>;

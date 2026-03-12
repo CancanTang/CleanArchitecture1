@@ -1,4 +1,5 @@
 ﻿using NimblePros.SampleToDo.Core.ProjectAggregate;
+using Xunit;
 
 namespace NimblePros.SampleToDo.IntegrationTests.Data;
 
@@ -10,7 +11,7 @@ public class EfRepositoryDelete : BaseEfRepoTestFixture
     // add a project
     var repository = GetRepository();
     var initialName = Guid.NewGuid().ToString();
-    var project = new Project(ProjectName.From(initialName));
+    var project = new Project(initialName, PriorityStatus.Backlog);
     await repository.AddAsync(project);
 
     // delete the item

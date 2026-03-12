@@ -1,41 +1,14 @@
 ﻿using Clean.Architecture.Infrastructure.Data;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using Testcontainers.MsSql;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 
 namespace Clean.Architecture.FunctionalTests;
 
-public class CustomWebApplicationFactory<TProgram> : WebApplicationFactory<TProgram>, IAsyncLifetime where TProgram : class
+public class CustomWebApplicationFactory<TProgram> : WebApplicationFactory<TProgram> where TProgram : class
 {
-  private MsSqlContainer? _dbContainer;
-
-  public async Task InitializeAsync()
-  {
-    try
-    {
-      _dbContainer = new MsSqlBuilder()
-        .WithImage("mcr.microsoft.com/mssql/server:2022-latest")
-        .WithPassword("Your_password123!")
-        .Build();
-      await _dbContainer.StartAsync();
-    }
-    catch (ArgumentException)
-    {
-      // Docker is not available; fall back to SQLite (configured via appsettings.Testing.json)
-      _dbContainer = null;
-    }
-  }
-
-  public new async Task DisposeAsync()
-  {
-    // Clean up environment variable
-    Environment.SetEnvironmentVariable("USE_SQL_SERVER", null);
-    if (_dbContainer != null)
-    {
-      await _dbContainer.DisposeAsync();
-    }
-  }
-
   /// <summary>
   /// Overriding CreateHost to avoid creating a separate ServiceProvider per this thread:
   /// https://github.com/dotnet-architecture/eShopOnWeb/issues/465
@@ -44,7 +17,7 @@ public class CustomWebApplicationFactory<TProgram> : WebApplicationFactory<TProg
   /// <returns></returns>
   protected override IHost CreateHost(IHostBuilder builder)
   {
-    builder.UseEnvironment("Testing"); // will not send real emails
+    builder.UseEnvironment("Development"); // will not send real emails
     var host = builder.Build();
     host.Start();
 
@@ -61,22 +34,21 @@ public class CustomWebApplicationFactory<TProgram> : WebApplicationFactory<TProg
       var logger = scopedServices
           .GetRequiredService<ILogger<CustomWebApplicationFactory<TProgram>>>();
 
+      // Reset Sqlite database for each test run
+      // If using a real database, you'll likely want to remove this step.
+      db.Database.EnsureDeleted();
+
+      // Ensure the database is created.
+      db.Database.EnsureCreated();
+
       try
       {
-        if (_dbContainer != null)
-        {
-          // SQL Server via Testcontainers: apply migrations to create the schema
-          db.Database.Migrate();
-        }
-        else
-        {
-          // SQLite fallback: EnsureCreated is used because the migrations use SQL Server syntax
-          db.Database.EnsureCreated();
-        }
-
-        // Seed the database with test data only if it has not been seeded yet.
-        // This is safe for container reuse across test runs and multiple fixture instances.
-        SeedData.InitializeAsync(db).Wait();
+        // Can also skip creating the items
+        //if (!db.ToDoItems.Any())
+        //{
+        // Seed the database with test data.
+        SeedData.PopulateTestDataAsync(db).Wait();
+        //}
       }
       catch (Exception ex)
       {
@@ -90,47 +62,29 @@ public class CustomWebApplicationFactory<TProgram> : WebApplicationFactory<TProg
 
   protected override void ConfigureWebHost(IWebHostBuilder builder)
   {
-    if (_dbContainer != null)
-    {
-      // Force SQL Server mode even on non-Windows platforms for functional tests
-      Environment.SetEnvironmentVariable("USE_SQL_SERVER", "true");
-    }
-
     builder
-        .ConfigureAppConfiguration((context, config) =>
-        {
-          if (_dbContainer != null)
-          {
-            // Set the connection string to use the Testcontainer
-            config.AddInMemoryCollection(new Dictionary<string, string?>
-            {
-              ["ConnectionStrings:DefaultConnection"] = _dbContainer.GetConnectionString()
-            });
-          }
-        })
         .ConfigureServices(services =>
         {
-          if (_dbContainer != null)
-          {
-            // Remove the app's ApplicationDbContext registration
-            var descriptors = services.Where(
-              d => d.ServiceType == typeof(AppDbContext) ||
-                   d.ServiceType == typeof(DbContextOptions<AppDbContext>))
-                  .ToList();
+          // Configure test dependencies here
 
-            foreach (var descriptor in descriptors)
-            {
-              services.Remove(descriptor);
-            }
+          //// Remove the app's ApplicationDbContext registration.
+          //var descriptor = services.SingleOrDefault(
+          //d => d.ServiceType ==
+          //    typeof(DbContextOptions<AppDbContext>));
 
-            // Add ApplicationDbContext using the Testcontainers SQL Server instance
-            services.AddDbContext<AppDbContext>((provider, options) =>
-            {
-              options.UseSqlServer(_dbContainer.GetConnectionString());
-              var interceptor = provider.GetRequiredService<EventDispatchInterceptor>();
-              options.AddInterceptors(interceptor);
-            });
-          }
+          //if (descriptor != null)
+          //{
+          //  services.Remove(descriptor);
+          //}
+
+          //// This should be set for each individual test run
+          //string inMemoryCollectionName = Guid.NewGuid().ToString();
+
+          //// Add ApplicationDbContext using an in-memory database for testing.
+          //services.AddDbContext<AppDbContext>(options =>
+          //{
+          //  options.UseInMemoryDatabase(inMemoryCollectionName);
+          //});
         });
   }
 }

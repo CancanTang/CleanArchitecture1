@@ -1,5 +1,6 @@
-﻿using Clean.Architecture.Core.ContributorAggregate;
+﻿using Ardalis.Result;
+using Ardalis.SharedKernel;
 
 namespace Clean.Architecture.UseCases.Contributors.Get;
 
-public record GetContributorQuery(ContributorId ContributorId) : IQuery<Result<ContributorDto>>;
+public record GetContributorQuery(int ContributorId) : IQuery<Result<ContributorDTO>>;

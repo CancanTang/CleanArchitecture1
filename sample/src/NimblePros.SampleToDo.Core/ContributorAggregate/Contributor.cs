@@ -1,22 +1,19 @@
-﻿using NimblePros.SampleToDo.Core.ContributorAggregate.Events;
+﻿using Ardalis.GuardClauses;
+using Ardalis.SharedKernel;
 
 namespace NimblePros.SampleToDo.Core.ContributorAggregate;
 
-public sealed class Contributor : EntityBase<Contributor, ContributorId>, IAggregateRoot
+public class Contributor : EntityBase, IAggregateRoot
 {
-  public ContributorName Name { get; private set; }
+  public string Name { get; private set; }
 
-  public Contributor(ContributorName name)
+  public Contributor(string name)
   {
-      Name = name;
+    Name = Guard.Against.NullOrEmpty(name, nameof(name));
   }
 
-  public Contributor UpdateName(ContributorName newName)
+  public void UpdateName(string newName)
   {
-    if (Name.Equals(newName)) return this;
-    Name = newName;
-    this.RegisterDomainEvent(new ContributorNameUpdatedEvent(this));
-    return this;
+    Name = Guard.Against.NullOrEmpty(newName, nameof(newName));
   }
 }
-

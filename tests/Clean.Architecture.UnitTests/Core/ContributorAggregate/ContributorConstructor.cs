@@ -1,8 +1,11 @@
-﻿namespace Clean.Architecture.UnitTests.Core.ContributorAggregate;
+﻿using Clean.Architecture.Core.ContributorAggregate;
+using Xunit;
+
+namespace Clean.Architecture.UnitTests.Core.ContributorAggregate;
 
 public class ContributorConstructor
 {
-  private readonly ContributorName _testName = ContributorName.From("test name");
+  private readonly string _testName = "test name";
   private Contributor? _testContributor;
 
   private Contributor CreateContributor()
@@ -15,6 +18,6 @@ public class ContributorConstructor
   {
     _testContributor = CreateContributor();
 
-    _testContributor.Name.ShouldBe(_testName);
+    Assert.Equal(_testName, _testContributor.Name);
   }
 }

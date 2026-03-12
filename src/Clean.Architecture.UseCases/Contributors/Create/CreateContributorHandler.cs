@@ -1,18 +1,19 @@
-﻿using Clean.Architecture.Core.ContributorAggregate;
+﻿using Ardalis.Result;
+using Ardalis.SharedKernel;
+using Clean.Architecture.Core.ContributorAggregate;
 
 namespace Clean.Architecture.UseCases.Contributors.Create;
 
 public class CreateContributorHandler(IRepository<Contributor> _repository)
-  : ICommandHandler<CreateContributorCommand, Result<ContributorId>>
+  : ICommandHandler<CreateContributorCommand, Result<int>>
 {
-  public async ValueTask<Result<ContributorId>> Handle(CreateContributorCommand command,
+  public async Task<Result<int>> Handle(CreateContributorCommand request,
     CancellationToken cancellationToken)
   {
-    var newContributor = new Contributor(command.Name);
-    if (!string.IsNullOrEmpty(command.PhoneNumber))
+    var newContributor = new Contributor(request.Name);
+    if (!string.IsNullOrEmpty(request.PhoneNumber))
     {
-      var phoneNumber = new PhoneNumber("+1", command.PhoneNumber, String.Empty);
-      newContributor.UpdatePhoneNumber(phoneNumber);
+      newContributor.SetPhoneNumber(request.PhoneNumber);
     }
     var createdItem = await _repository.AddAsync(newContributor, cancellationToken);
 

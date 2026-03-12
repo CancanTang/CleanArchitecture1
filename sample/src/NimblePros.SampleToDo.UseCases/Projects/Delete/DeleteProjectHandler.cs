@@ -1,4 +1,6 @@
-﻿using NimblePros.SampleToDo.Core.ProjectAggregate;
+﻿using Ardalis.Result;
+using Ardalis.SharedKernel;
+using NimblePros.SampleToDo.Core.ProjectAggregate;
 
 namespace NimblePros.SampleToDo.UseCases.Projects.Delete;
 
@@ -11,7 +13,7 @@ public class DeleteProjectHandler : ICommandHandler<DeleteProjectCommand, Result
     _repository = repository;
   }
 
-  public async ValueTask<Result> Handle(DeleteProjectCommand request, CancellationToken cancellationToken)
+  public async Task<Result> Handle(DeleteProjectCommand request, CancellationToken cancellationToken)
   {
     var aggregateToDelete = await _repository.GetByIdAsync(request.ProjectId, cancellationToken);
     if (aggregateToDelete == null)

@@ -1,32 +1,20 @@
-﻿using Clean.Architecture.Core.ContributorAggregate;
-using Clean.Architecture.UseCases.Contributors;
+﻿using Clean.Architecture.UseCases.Contributors;
 using Clean.Architecture.UseCases.Contributors.List;
+using Microsoft.EntityFrameworkCore;
 
 namespace Clean.Architecture.Infrastructure.Data.Queries;
 
-public class ListContributorsQueryService : IListContributorsQueryService
+public class ListContributorsQueryService(AppDbContext _db) : IListContributorsQueryService
 {
-  // You can use EF, Dapper, SqlClient, etc. for queries
-  private readonly AppDbContext _db;
+  // You can use EF, Dapper, SqlClient, etc. for queries -
+  // this is just an example
 
-  public ListContributorsQueryService(AppDbContext db)
+  public async Task<IEnumerable<ContributorDTO>> ListAsync()
   {
-    _db = db;
-  }
-
-  public async Task<UseCases.PagedResult<ContributorDto>> ListAsync(int page, int perPage)
-  {
-    var items = await _db.Contributors.FromSqlRaw("SELECT Id, Name, PhoneNumber_CountryCode, PhoneNumber_Number, PhoneNumber_Extension FROM Contributors") // don't fetch other big columns
-      .OrderBy(c => c.Id)
-      .Skip((page - 1) * perPage)
-      .Take(perPage)
-      .Select(c => new ContributorDto(c.Id, c.Name, c.PhoneNumber ?? PhoneNumber.Unknown))
-      .AsNoTracking()
+    // NOTE: This will fail if testing with EF InMemory provider!
+    var result = await _db.Database.SqlQuery<ContributorDTO>(
+      $"SELECT Id, Name, PhoneNumber_Number AS PhoneNumber FROM Contributors") // don't fetch other big columns
       .ToListAsync();
-
-    int totalCount = await _db.Contributors.CountAsync();
-    int totalPages = (int)Math.Ceiling(totalCount / (double)perPage);
-    var result = new UseCases.PagedResult<ContributorDto>(items, page, perPage, totalCount, totalPages);
 
     return result;
   }

@@ -1,32 +1,27 @@
-﻿using NimblePros.SampleToDo.FunctionalTests.ClassFixtures;
-using NimblePros.SampleToDo.Web.Endpoints.Projects;
+﻿using System.Text;
+using Newtonsoft.Json;
+using Xunit;
 using NimblePros.SampleToDo.Web.ProjectEndpoints;
+using Ardalis.HttpClientTestExtensions;
+using NimblePros.SampleToDo.Web.Endpoints.Projects;
 using NimblePros.SampleToDo.Web.Projects;
-using Shouldly;
+using FluentAssertions;
 
 namespace NimblePros.SampleToDo.FunctionalTests.Projects;
 
 [Collection("Sequential")]
-public class ProjectItemMarkComplete : 
-  IClassFixture<CustomWebApplicationFactory<Program>>,
-  IClassFixture<SmtpServerFixture>
+public class ProjectItemMarkComplete : IClassFixture<CustomWebApplicationFactory<Program>>
 {
   private readonly HttpClient _client;
 
-  public ProjectItemMarkComplete(CustomWebApplicationFactory<Program> factory, SmtpServerFixture smtpServer)
+  public ProjectItemMarkComplete(CustomWebApplicationFactory<Program> factory)
   {
     _client = factory.CreateClient();
-    smtpServer.EnsureContainerIsRunning();
   }
 
-  /// <summary>
-  /// Currently this fails if you don't have a local mailserver running, like papercut
-  /// </summary>
-  /// <returns></returns>
   [Fact]
   public async Task MarksIncompleteItemComplete()
   {
-    // TODO: Arrange to use a fake mail server for this test
     var projectId = 1;
     var itemId = 1;
 
@@ -37,10 +32,10 @@ public class ProjectItemMarkComplete :
     response.EnsureSuccessStatusCode();
 
     var stringResponse = await response.Content.ReadAsStringAsync();
-    stringResponse.ShouldBeEmpty();
+    Assert.Equal("", stringResponse);
 
     // confirm item is complete
     var project = await _client.GetAndDeserializeAsync<GetProjectByIdResponse>(GetProjectByIdRequest.BuildRoute(projectId));
-    project.Items.First(i => i.Id == itemId).IsDone.ShouldBeTrue();
+    project.Items.First(i => i.Id == itemId).IsDone.Should().BeTrue();
   }
 }

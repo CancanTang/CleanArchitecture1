@@ -1,5 +1,7 @@
-﻿using NimblePros.SampleToDo.Web;
+﻿using Ardalis.HttpClientTestExtensions;
+using NimblePros.SampleToDo.Web;
 using NimblePros.SampleToDo.Web.Projects;
+using Xunit;
 
 namespace NimblePros.SampleToDo.FunctionalTests.Projects;
 
@@ -18,7 +20,7 @@ public class ProjectList : IClassFixture<CustomWebApplicationFactory<Program>>
   {
     var result = await _client.GetAndDeserializeAsync<ProjectListResponse>("/Projects");
 
-    Assert.Single(result.Items);
-    Assert.Contains(result.Items, i => i.Name == SeedData.TestProject1.Name);
+    Assert.Single(result.Projects);
+    Assert.Contains(result.Projects, i => i.Name == SeedData.TestProject1.Name);
   }
 }

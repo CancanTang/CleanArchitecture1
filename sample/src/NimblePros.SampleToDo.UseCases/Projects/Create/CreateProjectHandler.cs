@@ -1,16 +1,22 @@
-﻿using NimblePros.SampleToDo.Core.ProjectAggregate;
+﻿using Ardalis.Result;
+using Ardalis.SharedKernel;
+using NimblePros.SampleToDo.Core.ProjectAggregate;
 
 namespace NimblePros.SampleToDo.UseCases.Projects.Create;
 
-public class CreateProjectHandler(IRepository<Project> repository) : ICommandHandler<CreateProjectCommand, Result<ProjectId>>
+public class CreateProjectHandler : ICommandHandler<CreateProjectCommand, Result<int>>
 {
-  private readonly IRepository<Project> _repository = repository;
+  private readonly IRepository<Project> _repository;
 
-  public async ValueTask<Result<ProjectId>> Handle(CreateProjectCommand request,
+  public CreateProjectHandler(IRepository<Project> repository)
+  {
+    _repository = repository;
+  }
+
+  public async Task<Result<int>> Handle(CreateProjectCommand request,
     CancellationToken cancellationToken)
   {
-    var newProject = new Project(request.Name);
-    // NOTE: This implementation issues 3 queries due to Vogen implementation
+    var newProject = new Project(request.Name, PriorityStatus.Backlog);
     var createdItem = await _repository.AddAsync(newProject, cancellationToken);
 
     return createdItem.Id;

@@ -1,8 +1,12 @@
-﻿using NimblePros.SampleToDo.Core.ContributorAggregate;
-using NimblePros.SampleToDo.Infrastructure;
-using NimblePros.SampleToDo.Infrastructure.Data;
-using NimblePros.SampleToDo.UseCases.Contributors.Commands.Create;
+﻿using NimblePros.SampleToDo.Infrastructure.Data;
 using NimblePros.SampleToDo.Web;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using NimblePros.SampleToDo.UseCases.Contributors.Create;
 
 namespace NimblePros.SampleToDo.FunctionalTests;
 
@@ -16,7 +20,7 @@ public class CustomWebApplicationFactory<TProgram> : WebApplicationFactory<TProg
   /// <returns></returns>
   protected override IHost CreateHost(IHostBuilder builder)
   {
-    builder.UseEnvironment("Testing"); // will not send real emails
+    builder.UseEnvironment("Development"); // will not send real emails
     var host = builder.Build();
     host.Start();
 
@@ -42,7 +46,7 @@ public class CustomWebApplicationFactory<TProgram> : WebApplicationFactory<TProg
         //if (!db.ToDoItems.Any())
         //{
         // Seed the database with test data.
-        SeedData.PopulateTestDataAsync(db).GetAwaiter().GetResult();
+        SeedData.PopulateTestData(db);
         //}
       }
       catch (Exception ex)
@@ -61,12 +65,11 @@ public class CustomWebApplicationFactory<TProgram> : WebApplicationFactory<TProg
         .ConfigureServices(services =>
         {
           // Remove the app's ApplicationDbContext registration.
-          var descriptors = services.Where(
-            d => d.ServiceType == typeof(AppDbContext) ||
-                 d.ServiceType == typeof(DbContextOptions<AppDbContext>))
-                .ToList();
+          var descriptor = services.SingleOrDefault(
+          d => d.ServiceType ==
+              typeof(DbContextOptions<AppDbContext>));
 
-          foreach (var descriptor in descriptors)
+          if (descriptor != null)
           {
             services.Remove(descriptor);
           }
@@ -77,19 +80,15 @@ public class CustomWebApplicationFactory<TProgram> : WebApplicationFactory<TProg
           // Add ApplicationDbContext using an in-memory database for testing.
           services.AddDbContext<AppDbContext>(options =>
           {
-            options.UseInMemoryDatabase(inMemoryCollectionName).LogTo(s => Console.WriteLine(s));
+            options.UseInMemoryDatabase(inMemoryCollectionName);
           });
 
-          // Add Mediator
-          services.AddMediator(options =>
+          // Add MediatR
+          services.AddMediatR(cfg =>
           {
-            options.ServiceLifetime = ServiceLifetime.Scoped;
-            options.Assemblies =
-            [
-              typeof(Contributor),                    // Core
-              typeof(CreateContributorCommand),       // UseCases
-              typeof(InfrastructureServiceExtensions) // Infrastructure
-            ];
+            cfg.RegisterServicesFromAssemblies(typeof(Program).Assembly,
+              typeof(CreateContributorCommand).Assembly,
+              typeof(AppDbContext).Assembly);
           });
         });
   }

@@ -1,5 +1,7 @@
-﻿using NimblePros.SampleToDo.Web;
+﻿using Ardalis.HttpClientTestExtensions;
+using NimblePros.SampleToDo.Web;
 using NimblePros.SampleToDo.Web.Contributors;
+using Xunit;
 
 namespace NimblePros.SampleToDo.FunctionalTests.Contributors;
 
@@ -19,7 +21,7 @@ public class ContributorGetById : IClassFixture<CustomWebApplicationFactory<Prog
     var result = await _client.GetAndDeserializeAsync<ContributorRecord>(GetContributorByIdRequest.BuildRoute(1));
 
     Assert.Equal(1, result.Id);
-    Assert.Equal(SeedData.Contributor1.Name.Value, result.Name);
+    Assert.Equal(SeedData.Contributor1.Name, result.Name);
   }
 
   [Fact]

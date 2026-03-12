@@ -1,6 +1,5 @@
 ﻿{
   "shadowCopy": false,
-  "parallelizeAssembly": true,
-  "parallelizeTestCollections": true,
-  "maxParallelThreads": 0
+  "parallelizeAssembly": false,
+  "parallelizeTestCollections": false
 }

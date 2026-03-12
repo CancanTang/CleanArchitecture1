@@ -10,25 +10,25 @@ public class ToDoItemBuilder
 
   public ToDoItemBuilder Id(int id)
   {
-    _todo.Id = ToDoItemId.From(id);
+    _todo.Id = id;
     return this;
   }
 
-  public ToDoItemBuilder Title(String title)
+  public ToDoItemBuilder Title(string title)
   {
-    _todo.UpdateTitle(ToDoItemTitle.From(title));
+    _todo.Title = title;
     return this;
   }
 
-  public ToDoItemBuilder Description(String description)
+  public ToDoItemBuilder Description(string description)
   {
-    _todo.UpdateDescription(ToDoItemDescription.From(description));
+    _todo.Description = description;
     return this;
   }
 
   public ToDoItemBuilder WithDefaultValues()
   {
-    _todo = new ToDoItem(title: ToDoItemTitle.From("Test Item"), description: ToDoItemDescription.From("Test Description")) { Id = ToDoItemId.From(1) };
+    _todo = new ToDoItem() { Id = 1, Title = "Test Item", Description = "Test Description" };
 
     return this;
   }

@@ -1,4 +1,10 @@
-﻿using Clean.Architecture.Core.Services;
+﻿using Ardalis.SharedKernel;
+using Clean.Architecture.Core.ContributorAggregate;
+using Clean.Architecture.Core.Services;
+using MediatR;
+using Microsoft.Extensions.Logging;
+using NSubstitute;
+using Xunit;
 
 namespace Clean.Architecture.UnitTests.Core.Services;
 
@@ -18,9 +24,8 @@ public class DeleteContributorService_DeleteContributor
   [Fact]
   public async Task ReturnsNotFoundGivenCantFindContributor()
   {
-    int missingId = 9999;
-    var result = await _service.DeleteContributor(ContributorId.From(missingId));
+    var result = await _service.DeleteContributor(0);
 
-    result.Status.ShouldBe(Ardalis.Result.ResultStatus.NotFound);
+    Assert.Equal(Ardalis.Result.ResultStatus.NotFound, result.Status);
   }
 }

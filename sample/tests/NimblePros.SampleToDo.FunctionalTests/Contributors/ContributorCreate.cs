@@ -1,5 +1,7 @@
-﻿using NimblePros.SampleToDo.Web.Contributors;
-using Shouldly;
+﻿using Ardalis.HttpClientTestExtensions;
+using FluentAssertions;
+using NimblePros.SampleToDo.Web.Contributors;
+using Xunit;
 
 namespace NimblePros.SampleToDo.FunctionalTests.Contributors;
 
@@ -21,9 +23,9 @@ public class ContributorCreate : IClassFixture<CustomWebApplicationFactory<Progr
     var content = StringContentHelpers.FromModelAsJson(request);
 
     var result = await _client.PostAndDeserializeAsync<CreateContributorResponse>(
-        CreateContributorRequest.Route, content);
+      CreateContributorRequest.Route, content);
 
-    result.Name.ShouldBe(testName);
-    result.Id.ShouldBeGreaterThan(0);
+    result.Name.Should().Be(testName);
+    result.Id.Should().BeGreaterThan(0);
   }
 }

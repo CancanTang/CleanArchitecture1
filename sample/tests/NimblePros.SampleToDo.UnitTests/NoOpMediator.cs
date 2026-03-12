@@ -1,60 +1,46 @@
-﻿namespace NimblePros.SampleToDo.UnitTests;
+﻿using System.Runtime.CompilerServices;
+using MediatR;
+
+namespace NimblePros.SampleToDo.UnitTests;
 
 public class NoOpMediator : IMediator
 {
-  public async Task<IAsyncEnumerable<TResponse>> CreateStream<TResponse>(IStreamQuery<TResponse> query, CancellationToken cancellationToken = default)
+  public Task Publish(object notification, CancellationToken cancellationToken = default)
   {
-    await Task.Delay(1);
-    return AsyncEnumerable.Empty<TResponse>();
+    return Task.CompletedTask;
   }
 
-  public IAsyncEnumerable<TResponse> CreateStream<TResponse>(IStreamRequest<TResponse> request, CancellationToken cancellationToken = default)
+  public Task Publish<TNotification>(TNotification notification, CancellationToken cancellationToken = default) where TNotification : INotification
   {
-    return AsyncEnumerable.Empty<TResponse>();
+    return Task.CompletedTask;
   }
 
-  public IAsyncEnumerable<TResponse> CreateStream<TResponse>(IStreamCommand<TResponse> command, CancellationToken cancellationToken = default)
+  public Task<TResponse> Send<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken = default)
   {
-    return AsyncEnumerable.Empty<TResponse>();
+    return Task.FromResult<TResponse>(default!);
   }
 
-  public IAsyncEnumerable<object?> CreateStream(object message, CancellationToken cancellationToken = default)
+  public Task<object?> Send(object request, CancellationToken cancellationToken = default)
   {
-    return AsyncEnumerable.Empty<object?>();
+    return Task.FromResult<object?>(default);
   }
 
-  public ValueTask Publish<TNotification>(TNotification notification, CancellationToken cancellationToken = default) where TNotification : INotification
+  public async IAsyncEnumerable<TResponse> CreateStream<TResponse>(IStreamRequest<TResponse> request,
+    [EnumeratorCancellation] CancellationToken cancellationToken = default)
   {
-    return ValueTask.CompletedTask;
+    await Task.CompletedTask;
+    yield break;
   }
 
-  public ValueTask Publish(object notification, CancellationToken cancellationToken = default)
+  public async IAsyncEnumerable<object?> CreateStream(object request,
+    [EnumeratorCancellation] CancellationToken cancellationToken = default)
   {
-    return ValueTask.CompletedTask;
+    await Task.CompletedTask;
+    yield break;
   }
 
-  public ValueTask<TResponse> Send<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken = default)
+  public Task Send<TRequest>(TRequest request, CancellationToken cancellationToken = default) where TRequest : IRequest
   {
-    return ValueTask.FromResult(default(TResponse)!);
-  }
-
-  public ValueTask<TResponse> Send<TResponse>(ICommand<TResponse> command, CancellationToken cancellationToken = default)
-  {
-    return ValueTask.FromResult(default(TResponse)!);
-  }
-
-  public ValueTask<TResponse> Send<TResponse>(IQuery<TResponse> query, CancellationToken cancellationToken = default)
-  {
-    return ValueTask.FromResult(default(TResponse)!);
-  }
-
-  public ValueTask<object?> Send(object message, CancellationToken cancellationToken = default)
-  {
-    return ValueTask.FromResult<object?>(null);
-  }
-
-  IAsyncEnumerable<TResponse> ISender.CreateStream<TResponse>(IStreamQuery<TResponse> query, CancellationToken cancellationToken)
-  {
-    return AsyncEnumerable.Empty<TResponse>();
+    return Task.CompletedTask;
   }
 }

@@ -1,8 +1,10 @@
-﻿namespace NimblePros.SampleToDo.Core.ContributorAggregate.Specifications;
+﻿using Ardalis.Specification;
 
-public class ContributorByIdSpec : Specification<Contributor>, ISingleResultSpecification<Contributor>
+namespace NimblePros.SampleToDo.Core.ContributorAggregate.Specifications;
+
+public class ContributorByIdSpec : Specification<Contributor>
 {
-  public ContributorByIdSpec(ContributorId contributorId)
+  public ContributorByIdSpec(int contributorId)
   {
     Query
         .Where(contributor => contributor.Id == contributorId);

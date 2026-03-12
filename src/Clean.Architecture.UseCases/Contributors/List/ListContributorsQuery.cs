@@ -1,4 +1,6 @@
-﻿namespace Clean.Architecture.UseCases.Contributors.List;
+﻿using Ardalis.Result;
+using Ardalis.SharedKernel;
 
-public record ListContributorsQuery(int? Page = 1, int? PerPage = Constants.DEFAULT_PAGE_SIZE)
-  : IQuery<Result<PagedResult<ContributorDto>>>;
+namespace Clean.Architecture.UseCases.Contributors.List;
+
+public record ListContributorsQuery(int? Skip, int? Take) : IQuery<Result<IEnumerable<ContributorDTO>>>;

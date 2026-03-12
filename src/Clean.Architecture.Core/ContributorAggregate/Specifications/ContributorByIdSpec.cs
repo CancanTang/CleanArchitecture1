@@ -1,8 +1,12 @@
-﻿namespace Clean.Architecture.Core.ContributorAggregate.Specifications;
+﻿using Ardalis.Specification;
+
+namespace Clean.Architecture.Core.ContributorAggregate.Specifications;
 
 public class ContributorByIdSpec : Specification<Contributor>
 {
-  public ContributorByIdSpec(ContributorId contributorId) =>
+  public ContributorByIdSpec(int contributorId)
+  {
     Query
         .Where(contributor => contributor.Id == contributorId);
+  }
 }

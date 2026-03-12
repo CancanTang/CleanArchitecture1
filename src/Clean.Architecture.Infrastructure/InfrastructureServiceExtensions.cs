@@ -1,8 +1,15 @@
-﻿using Clean.Architecture.Core.Interfaces;
+﻿using Ardalis.GuardClauses;
+using Ardalis.SharedKernel;
+using Clean.Architecture.Core.Interfaces;
 using Clean.Architecture.Core.Services;
 using Clean.Architecture.Infrastructure.Data;
 using Clean.Architecture.Infrastructure.Data.Queries;
+using Clean.Architecture.Infrastructure.Email;
 using Clean.Architecture.UseCases.Contributors.List;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace Clean.Architecture.Infrastructure;
 public static class InfrastructureServiceExtensions
@@ -12,43 +19,17 @@ public static class InfrastructureServiceExtensions
     ConfigurationManager config,
     ILogger logger)
   {
-    // Try to get connection strings in order of priority:
-    // 1. "cleanarchitecture" - provided by Aspire when using .WithReference(cleanArchDb)
-    // 2. "DefaultConnection" - SQL Server (Windows only by default, can be forced with USE_SQL_SERVER=true)
-    // 3. "SqliteConnection" - fallback to SQLite
-    bool isWindows = OperatingSystem.IsWindows();
-    bool forceSqlServer = Environment.GetEnvironmentVariable("USE_SQL_SERVER") == "true";
-    
-    string? connectionString = config.GetConnectionString("cleanarchitecture")
-                               ?? ((isWindows || forceSqlServer) ? config.GetConnectionString("DefaultConnection") : null)
-                               ?? config.GetConnectionString("SqliteConnection");
+    string? connectionString = config.GetConnectionString("SqliteConnection");
     Guard.Against.Null(connectionString);
+    services.AddDbContext<AppDbContext>(options =>
+     options.UseSqlite(connectionString));
 
-    services.AddScoped<EventDispatchInterceptor>();
-    services.AddScoped<IDomainEventDispatcher, MediatorDomainEventDispatcher>();
+    services.AddScoped(typeof(IRepository<>), typeof(EfRepository<>));
+    services.AddScoped(typeof(IReadRepository<>), typeof(EfRepository<>));
+    services.AddScoped<IListContributorsQueryService, ListContributorsQueryService>();
+    services.AddScoped<IDeleteContributorService, DeleteContributorService>();
 
-    services.AddDbContext<AppDbContext>((provider, options) =>
-    {
-      var eventDispatchInterceptor = provider.GetRequiredService<EventDispatchInterceptor>();
-      
-      // Use SQL Server if Aspire or DefaultConnection (on Windows or forced) is available, otherwise use SQLite
-      if (config.GetConnectionString("cleanarchitecture") != null || 
-          ((isWindows || forceSqlServer) && config.GetConnectionString("DefaultConnection") != null))
-      {
-        options.UseSqlServer(connectionString);
-      }
-      else
-      {
-        options.UseSqlite(connectionString);
-      }
-      
-      options.AddInterceptors(eventDispatchInterceptor);
-    });
-
-    services.AddScoped(typeof(IRepository<>), typeof(EfRepository<>))
-           .AddScoped(typeof(IReadRepository<>), typeof(EfRepository<>))
-           .AddScoped<IListContributorsQueryService, ListContributorsQueryService>()
-           .AddScoped<IDeleteContributorService, DeleteContributorService>();
+    services.Configure<MailserverConfiguration>(config.GetSection("Mailserver"));
 
     logger.LogInformation("{Project} services registered", "Infrastructure");
 

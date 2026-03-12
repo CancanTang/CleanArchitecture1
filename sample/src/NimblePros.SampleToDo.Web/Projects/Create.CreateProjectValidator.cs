@@ -1,9 +1,12 @@
 ﻿using FastEndpoints;
 using FluentValidation;
-using NimblePros.SampleToDo.Core.ProjectAggregate;
+using NimblePros.SampleToDo.Infrastructure.Data.Config;
 
 namespace NimblePros.SampleToDo.Web.Projects;
 
+/// <summary>
+/// See: https://fast-endpoints.com/docs/validation
+/// </summary>
 public class CreateProjectValidator : Validator<CreateProjectRequest>
 {
   public CreateProjectValidator()
@@ -12,6 +15,6 @@ public class CreateProjectValidator : Validator<CreateProjectRequest>
       .NotEmpty()
       .WithMessage("Name is required.")
       .MinimumLength(2)
-      .MaximumLength(ProjectName.MaxLength);
+      .MaximumLength(DataSchemaConstants.DEFAULT_NAME_LENGTH);
   }
 }

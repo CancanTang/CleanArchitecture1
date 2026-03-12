@@ -1,8 +1,15 @@
-﻿namespace Clean.Architecture.UnitTests.UseCases.Contributors;
+﻿using Ardalis.SharedKernel;
+using Clean.Architecture.Core.ContributorAggregate;
+using Clean.Architecture.UseCases.Contributors.Create;
+using FluentAssertions;
+using NSubstitute;
+using Xunit;
+
+namespace Clean.Architecture.UnitTests.UseCases.Contributors;
 
 public class CreateContributorHandlerHandle
 {
-  private readonly ContributorName _testName = ContributorName.From("test name");
+  private readonly string _testName = "test name";
   private readonly IRepository<Contributor> _repository = Substitute.For<IRepository<Contributor>>();
   private CreateContributorHandler _handler;
 
@@ -23,6 +30,6 @@ public class CreateContributorHandlerHandle
       .Returns(Task.FromResult(CreateContributor()));
     var result = await _handler.Handle(new CreateContributorCommand(_testName, null), CancellationToken.None);
 
-    result.IsSuccess.ShouldBeTrue();
+    result.IsSuccess.Should().BeTrue();
   }
 }

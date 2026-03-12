@@ -1,5 +1,6 @@
-﻿using Clean.Architecture.Core.ContributorAggregate;
+﻿using Ardalis.Result;
+using Ardalis.SharedKernel;
 
 namespace Clean.Architecture.UseCases.Contributors.Delete;
 
-public record DeleteContributorCommand(ContributorId ContributorId) : ICommand<Result>;
+public record DeleteContributorCommand(int ContributorId) : ICommand<Result>;

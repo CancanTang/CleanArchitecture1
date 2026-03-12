@@ -1,5 +1,6 @@
-﻿using FluentValidation;
-using NimblePros.SampleToDo.Infrastructure.Data.Config;
+﻿using NimblePros.SampleToDo.Infrastructure.Data.Config;
+using FastEndpoints;
+using FluentValidation;
 
 namespace NimblePros.SampleToDo.Web.Contributors;
 

@@ -1,5 +1,6 @@
-﻿using NimblePros.SampleToDo.Core.ProjectAggregate;
+﻿using Ardalis.Result;
+using Ardalis.SharedKernel;
 
 namespace NimblePros.SampleToDo.UseCases.Projects.Update;
 
-public record UpdateProjectCommand(ProjectId ProjectId, ProjectName NewName) : ICommand<Result<ProjectDto>>;
+public record UpdateProjectCommand(int ProjectId, string NewName) : ICommand<Result<ProjectDTO>>;

@@ -1,19 +1,14 @@
-﻿namespace Clean.Architecture.UseCases.Contributors.List;
+﻿using Ardalis.Result;
+using Ardalis.SharedKernel;
 
-public class ListContributorsHandler : IQueryHandler<ListContributorsQuery, Result<PagedResult<ContributorDto>>>
+namespace Clean.Architecture.UseCases.Contributors.List;
+
+public class ListContributorsHandler(IListContributorsQueryService _query)
+  : IQueryHandler<ListContributorsQuery, Result<IEnumerable<ContributorDTO>>>
 {
-  private readonly IListContributorsQueryService _query;
-
-  public ListContributorsHandler(IListContributorsQueryService query)
+  public async Task<Result<IEnumerable<ContributorDTO>>> Handle(ListContributorsQuery request, CancellationToken cancellationToken)
   {
-    _query = query;
-  }
-
-  public async ValueTask<Result<PagedResult<ContributorDto>>> Handle(ListContributorsQuery request,
-                                                                     CancellationToken cancellationToken)
-  {
-
-    var result = await _query.ListAsync(request.Page ?? 1, request.PerPage ?? Constants.DEFAULT_PAGE_SIZE);
+    var result = await _query.ListAsync();
 
     return Result.Success(result);
   }

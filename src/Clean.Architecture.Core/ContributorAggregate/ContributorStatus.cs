@@ -1,4 +1,6 @@
-﻿namespace Clean.Architecture.Core.ContributorAggregate;
+﻿using Ardalis.SmartEnum;
+
+namespace Clean.Architecture.Core.ContributorAggregate;
 
 public class ContributorStatus : SmartEnum<ContributorStatus>
 {
